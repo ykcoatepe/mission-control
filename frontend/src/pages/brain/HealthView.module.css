@@ -1,28 +1,15 @@
 .root {
-  container-type: inline-size;
-  container-name: health;
+  container: health / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
   min-width: 0;
 }
-
-/* The diagram takes what is left; the three bars keep a fixed column and end where the diagram ends. Under 1100px they stack. */
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--sp-4);
-  align-items: stretch;
-  min-width: 0;
-}
-
-/* A grid item's minimum is its content's: without this a wide child pushes past the right edge of a narrow screen. */
-.top > * {
-  min-width: 0;
-}
-
-@container health (max-width: 1099px) {
-  .top {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.root [data-tone='reference'] { --group: var(--line-reference); }
+.root [data-tone='projects'] { --group: var(--line-projects); }
+.root [data-tone='agent'] { --group: var(--line-agent); }
+.root [data-tone='curated'] { --group: var(--line-curated); }
+.log { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr); gap: 16px; align-items: start; }
+@container health (max-width: 960px) {
+  .log { grid-template-columns: minmax(0, 1fr); }
 }

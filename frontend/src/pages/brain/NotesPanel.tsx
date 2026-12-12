@@ -23,10 +23,14 @@ export function NotesPanel({
   notes,
   recovered,
   onAcknowledge,
+  onInspect,
+  stale,
 }: {
   notes: NoteGroups
   recovered: RecoveredNote[]
   onAcknowledge: () => void
+  onInspect?: (id: string) => void
+  stale?: boolean
 }) {
   const { action, info } = notes
   const lines = recoveredLines(recovered)
@@ -36,6 +40,7 @@ export function NotesPanel({
   return (
     <Block
       title="Notes"
+      meta={action.length ? (stale ? 'Last known issues' : 'Open issues') + ' · ' + action.length : undefined}
       actions={
         lines.length > 0 ? (
           <Button size="sm" onClick={onAcknowledge}>
@@ -49,13 +54,13 @@ export function NotesPanel({
       ) : (
         <div className={styles.groups}>
           {nothingToDo ? (
-            <p className={styles.none}>Nothing needs action.</p>
+            <p className={styles.none}>{stale ? 'No action was listed at the last reading.' : 'Nothing needs action.'}</p>
           ) : (
             <ul className={styles.list} aria-label="Needs action">
               {action.map((note) => (
                 <li key={note.id} className={styles.item}>
                   <StateMark state={note.state} />
-                  <span>{note.text}</span>
+                  {onInspect ? <button className={styles.inspect} onClick={() => onInspect(note.id.replace(/^condition:/, ''))}>{note.text}</button> : <span>{note.text}</span>}
                 </li>
               ))}
             </ul>

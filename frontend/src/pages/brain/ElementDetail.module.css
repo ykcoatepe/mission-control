@@ -33,6 +33,10 @@
 }
 
 .row dd {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  overflow-wrap: anywhere;
+  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: var(--sp-3);
@@ -116,3 +120,4 @@
   margin: 0;
   color: var(--text-3);
 }
+.notes li { overflow-wrap: anywhere; }
