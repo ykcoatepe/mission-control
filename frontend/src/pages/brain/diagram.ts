@@ -67,6 +67,7 @@ function sourceFrom(
   groupId: string,
   look: { label: string; tone: GroupTone | undefined },
   records: Map<string, NonNullable<SourcesReading['sources']>[number]>,
+  inventoryAt: string | null,
 ): DiagramSource {
   const record = records.get(item.id)
   const syncOff = isSyncOff(item)
@@ -77,7 +78,7 @@ function sourceFrom(
     syncOff,
     pages: typeof record?.pages === 'number' ? record.pages : null,
     chunks: typeof record?.chunks === 'number' ? record.chunks : null,
-    lastSyncAt: item.lastSyncAt ?? record?.lastSyncAt ?? null,
+    lastSyncAt: item.lastSyncAt ?? (inventoryAt && inventoryAt === item.observedAt ? record?.lastSyncAt : null) ?? null,
     behind: item.behind ?? null,
     groupId,
     groupLabel: look.label,
@@ -100,7 +101,7 @@ export function buildDiagram(syn: GBrainSynoptic, sources: SourcesReading | null
   const groups = ordered.map((group): DiagramGroup => {
     const look = GROUP_LOOK[group.id] ?? { label: group.label || group.id, tone: undefined }
     const items = group.items
-      .map((item, index) => ({ source: sourceFrom(item, group.id, look, records), index }))
+      .map((item, index) => ({ source: sourceFrom(item, group.id, look, records, sources?.meta?.observedAt ?? null), index }))
       .sort((a, b) => (b.source.pages ?? -1) - (a.source.pages ?? -1) || a.index - b.index)
       .map(({ source }) => source)
     const read = items.filter((source) => source.pages !== null)

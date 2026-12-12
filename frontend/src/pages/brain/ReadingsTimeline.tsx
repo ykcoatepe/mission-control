@@ -28,13 +28,13 @@ export function ReadingsTimeline({
       key: 'time',
       header: 'Time',
       mono: true,
-      width: '9rem',
+      width: '6rem',
       cell: (row) => <time dateTime={row.at}>{fmtClock(row.at, newestDay)}</time>,
     },
     {
       key: 'state',
       header: 'State',
-      width: '9rem',
+      width: '6rem',
       cell: (row) => (
         <span className={styles.recorded}>
           <StateMark state={row.state} />

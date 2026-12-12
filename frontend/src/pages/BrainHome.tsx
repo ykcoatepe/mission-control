@@ -34,6 +34,10 @@ const CHECK_ACTION = 'doctor-fast'
 const FAILED_META: Meta = { ok: false, stale: true, observedAt: null, ageMs: null, error: null }
 const FAILED_HEALTH: HealthReading = { ok: false, meta: FAILED_META }
 
+function lastReading<T extends { meta: Meta }>({ data, error }: { data: T | null; error: string | null }): T | null {
+  return data && error ? { ...data, meta: { ...data.meta, stale: true } } : data
+}
+
 export default function BrainHome() {
   const [params] = useSearchParams()
   const queryClient = useQueryClient()
@@ -56,8 +60,8 @@ export default function BrainHome() {
     () => (envelope ? { ...envelope.meta, stale: envelope.meta.stale || synopticFailed } : null),
     [envelope, synopticFailed],
   )
-  const healthArg: HealthReading | null | undefined = health.data ?? (health.error ? FAILED_HEALTH : undefined)
-  const sourcesArg = sources.data && sources.data.ok !== false ? sources.data : null
+  const healthArg = lastReading(health) ?? (health.error ? FAILED_HEALTH : undefined)
+  const sourcesArg = sources.data?.ok === false ? null : lastReading(sources)
   const capabilities = overview.data?.capabilities ?? null
 
   const model = useMemo(() => (syn ? buildBrainModel(syn) : null), [syn])
@@ -93,7 +97,7 @@ export default function BrainHome() {
   })
 
   const data: BrainData | null =
-    syn && model
+    syn && model && meta
       ? {
           syn,
           model,
@@ -102,8 +106,8 @@ export default function BrainHome() {
           sources: sourcesArg,
           timeline: timelineReading.reading,
           timelineStale: timelineReading.state === 'stale',
-          trends: trends.data && !trends.error ? trends.data : null,
-          observedAt: meta?.observedAt ?? null,
+          trends: lastReading(trends),
+          meta,
           capabilities,
         }
       : null
@@ -140,7 +144,7 @@ export default function BrainHome() {
 
   return (
     <Page title="Brain" tabs={<Tabs tabs={VIEW_TABS} ariaLabel="Brain views" queryParam="view" defaultValue={defaultView} />}>
-      {status}
+      {view === 'knowledge' && status}
       {actions.status && <ActionStatusNotice status={actions.status} />}
       {actions.report && <ActionResultPanel report={actions.report} onDismiss={actions.dismissReport} />}
       {view === 'knowledge' ? (
